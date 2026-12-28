@@ -11,10 +11,11 @@ Local Commit AI CLI includes presets for Codex CLI and Claude Code CLI, plus a c
 - Adds a **Generate Commit Message** action to the Source Control toolbar.
 - Reads staged changes with `git diff --cached`.
 - Supports Git worktrees and repositories opened from a subfolder.
-- Prompts for a repository when multiple Git repositories are open and VS Code does not provide the clicked Source Control context.
+- Uses the repository whose Source Control toolbar you clicked.
+- When you run **Generate Commit Message** from the Command Palette, uses the active editor's workspace folder if it is a Git repository or inside one, then the other workspace folders in order. Prompts for a repository when none of them matches and more than one repository is open.
 - Sends the diff to `codex exec`, `claude --print`, or your custom command.
-- Shows a stop action in the Source Control toolbar while generation is running.
-- Generates for several repositories in parallel. The stop button appears only on the repository that is generating.
+- Shows a stop action in the Source Control toolbar of the repository that is generating.
+- Generates for several repositories in parallel when multiple Git repositories are open.
 - Writes the generated message back to the Git commit input.
 - Supports a customizable prompt template with `{diff}` replacement.
 - Supports optional model names for built-in providers.
@@ -45,6 +46,8 @@ code --install-extension local-commit-ai-cli-*.vsix
 
 ## Requirements
 
+VS Code 1.95 or newer, or a compatible editor that installs extensions from Open VSX.
+
 Install at least one supported CLI:
 
 - [Codex CLI](https://github.com/openai/codex)
@@ -62,6 +65,8 @@ The CLI must be available on the `PATH` seen by VS Code.
 5. Review the generated message before committing.
 
 Only staged changes are used to generate the commit message.
+
+You can also run **Local Commit AI CLI: Generate Commit Message** from the Command Palette. To cancel a running generation, click the stop action in the Source Control toolbar or run **Local Commit AI CLI: Stop Commit Message Generation**. Generation stops by itself after 120 seconds.
 
 ## Settings
 
@@ -148,7 +153,7 @@ Prefer stdin for custom providers. Only use `{prompt}` in `customArgs` when the 
 
 Enable `localCommitAi.debug` to inspect generation diagnostics in the **Local Commit AI CLI** output channel.
 
-The debug log includes provider, command, argument template, prompt source, diff line counts, duration, exit code, stderr preview, the generated message, and a copyable terminal command. For Claude, the terminal command enables the CLI's `--debug` mode.
+The debug log includes provider, command, arguments, prompt source, diff line counts, duration, exit code, stderr preview, and the generated message. For the Codex and Claude providers it also includes a copyable terminal command. For Claude, the terminal command enables the CLI's `--debug` mode.
 
 The terminal command contains the full prompt and staged diff. Do not share debug logs without reviewing them first.
 
