@@ -14,6 +14,7 @@ Local Commit AI CLI includes presets for Codex CLI and Claude Code CLI, plus a c
 - Prompts for a repository when multiple Git repositories are open and VS Code does not provide the clicked Source Control context.
 - Sends the diff to `codex exec`, `claude --print`, or your custom command.
 - Shows a stop action in the Source Control toolbar while generation is running.
+- Generates for several repositories in parallel. The stop button appears only on the repository that is generating.
 - Writes the generated message back to the Git commit input.
 - Supports a customizable prompt template with `{diff}` replacement.
 - Supports optional model names for built-in providers.

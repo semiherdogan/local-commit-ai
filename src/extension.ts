@@ -7,7 +7,12 @@ const generationTimeoutMs = 120_000;
 const maxDiffBytes = 48 * 1024;
 const maxRecentCommitExamples = 10;
 const maxRecentCommitExampleLength = 160;
-let activeGeneration: vscode.CancellationTokenSource | undefined;
+const activeGenerations = new Map<string, ActiveGeneration>();
+
+interface ActiveGeneration {
+  source: vscode.CancellationTokenSource;
+  repository: GitRepository;
+}
 
 type Provider = 'codex' | 'claude' | 'custom';
 
@@ -60,22 +65,28 @@ export function activate(context: vscode.ExtensionContext) {
     ...commands.map((command) => vscode.commands.registerCommand(command, generateCommitMessage))
   );
 
-  void vscode.commands.executeCommand('setContext', 'localCommitAi.generating', false);
+  void updateGeneratingContext();
 }
 
 export function deactivate() {}
 
-async function generateCommitMessage(...commandArgs: unknown[]) {
-  if (activeGeneration) {
-    vscode.window.showWarningMessage('Commit message generation is already running.');
-    return;
-  }
+function getRepositoryKey(repository: GitRepository): string {
+  // Must match the built-in scmProviderRootUri context key.
+  return repository.rootUri.toString();
+}
 
+async function updateGeneratingContext() {
+  await Promise.all([
+    vscode.commands.executeCommand('setContext', 'localCommitAi.generating', activeGenerations.size > 0),
+    vscode.commands.executeCommand('setContext', 'localCommitAi.generatingRepositories', [...activeGenerations.keys()])
+  ]);
+}
+
+async function generateCommitMessage(...commandArgs: unknown[]) {
   const generation = new vscode.CancellationTokenSource();
   const config = getConfig();
   beginDebugSession(config);
-  activeGeneration = generation;
-  await vscode.commands.executeCommand('setContext', 'localCommitAi.generating', true);
+  let repositoryKey: string | undefined;
 
   try {
     debugLog(config, 'Generate command invoked');
@@ -87,6 +98,17 @@ async function generateCommitMessage(...commandArgs: unknown[]) {
       vscode.window.showWarningMessage('No Git repository found.');
       return;
     }
+
+    const key = getRepositoryKey(repository);
+
+    if (activeGenerations.has(key)) {
+      vscode.window.showWarningMessage('Commit message generation is already running for this repository.');
+      return;
+    }
+
+    activeGenerations.set(key, { source: generation, repository });
+    repositoryKey = key;
+    await updateGeneratingContext();
 
     const diff = await runCommand('git', ['diff', '--cached'], repository.rootUri.fsPath, {
       token: generation.token
@@ -148,22 +170,63 @@ async function generateCommitMessage(...commandArgs: unknown[]) {
     debugLog(config, `Generation failed: ${message}`);
     vscode.window.showErrorMessage(`Failed to generate commit message: ${message}`);
   } finally {
-    if (activeGeneration === generation) {
-      activeGeneration = undefined;
-      await vscode.commands.executeCommand('setContext', 'localCommitAi.generating', false);
+    if (repositoryKey && activeGenerations.get(repositoryKey)?.source === generation) {
+      activeGenerations.delete(repositoryKey);
+      await updateGeneratingContext();
     }
 
     generation.dispose();
   }
 }
 
-function stopGeneration() {
-  if (!activeGeneration) {
-    vscode.window.showInformationMessage('No commit message generation is running.');
+async function stopGeneration(...commandArgs: unknown[]) {
+  const argumentRepository = getRepositoryFromCommandArgs(commandArgs);
+
+  if (argumentRepository) {
+    const generation = activeGenerations.get(getRepositoryKey(argumentRepository));
+
+    if (!generation) {
+      vscode.window.showInformationMessage('No commit message generation is running for this repository.');
+      return;
+    }
+
+    generation.source.cancel();
     return;
   }
 
-  activeGeneration.cancel();
+  const snapshot = new Map(activeGenerations);
+
+  if (snapshot.size <= 1) {
+    const [generation] = snapshot.values();
+
+    if (!generation) {
+      vscode.window.showInformationMessage('No commit message generation is running.');
+      return;
+    }
+
+    generation.source.cancel();
+    return;
+  }
+
+  const repository = await selectRepository(
+    [...snapshot.values()].map((generation) => generation.repository),
+    'Select the repository to stop generating for'
+  );
+
+  if (!repository) {
+    return;
+  }
+
+  const key = getRepositoryKey(repository);
+  const generation = activeGenerations.get(key);
+
+  // The picked run may have finished, or been replaced, while the picker was open.
+  if (!generation || generation.source !== snapshot.get(key)?.source) {
+    vscode.window.showInformationMessage('No commit message generation is running for this repository.');
+    return;
+  }
+
+  generation.source.cancel();
 }
 
 function isCancellationError(error: unknown): boolean {
@@ -307,7 +370,10 @@ async function getGitRootPath(cwd: string, config: GeneratorConfig): Promise<str
   }
 }
 
-async function selectRepository(repositories: GitRepository[]): Promise<GitRepository | undefined> {
+async function selectRepository(
+  repositories: GitRepository[],
+  placeHolder = 'Select the repository to generate a commit message for'
+): Promise<GitRepository | undefined> {
   if (repositories.length <= 1) {
     return repositories[0];
   }
@@ -317,9 +383,7 @@ async function selectRepository(repositories: GitRepository[]): Promise<GitRepos
     description: repository.rootUri.fsPath,
     repository
   }));
-  const selected = await vscode.window.showQuickPick(items, {
-    placeHolder: 'Select the repository to generate a commit message for'
-  });
+  const selected = await vscode.window.showQuickPick(items, { placeHolder });
 
   return selected?.repository;
 }

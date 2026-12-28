@@ -91,27 +91,27 @@
       "scm/title": [
         {
           "command": "localCommitAi.generate.sparkle",
-          "when": "scmProvider == git && !localCommitAi.generating && config.localCommitAi.buttonIcon == 'sparkle'",
+          "when": "scmProvider == git && scmProviderRootUri not in localCommitAi.generatingRepositories && config.localCommitAi.buttonIcon == 'sparkle'",
           "group": "navigation@1"
         },
         {
           "command": "localCommitAi.generate.hubot",
-          "when": "scmProvider == git && !localCommitAi.generating && config.localCommitAi.buttonIcon == 'hubot'",
+          "when": "scmProvider == git && scmProviderRootUri not in localCommitAi.generatingRepositories && config.localCommitAi.buttonIcon == 'hubot'",
           "group": "navigation@1"
         },
         {
           "command": "localCommitAi.generate.gitCommit",
-          "when": "scmProvider == git && !localCommitAi.generating && config.localCommitAi.buttonIcon == 'gitCommit'",
+          "when": "scmProvider == git && scmProviderRootUri not in localCommitAi.generatingRepositories && config.localCommitAi.buttonIcon == 'gitCommit'",
           "group": "navigation@1"
         },
         {
           "command": "localCommitAi.generate.commentAdd",
-          "when": "scmProvider == git && !localCommitAi.generating && config.localCommitAi.buttonIcon == 'commentAdd'",
+          "when": "scmProvider == git && scmProviderRootUri not in localCommitAi.generatingRepositories && config.localCommitAi.buttonIcon == 'commentAdd'",
           "group": "navigation@1"
         },
         {
           "command": "localCommitAi.stop",
-          "when": "scmProvider == git && localCommitAi.generating",
+          "when": "scmProvider == git && scmProviderRootUri in localCommitAi.generatingRepositories",
           "group": "navigation@1"
         }
       ],
