@@ -4,6 +4,7 @@ scripts/
 tsconfig.json
 node_modules/
 .github/
+.vscode/**
 mise.toml
 cliff.toml
 CHANGELOG.md
