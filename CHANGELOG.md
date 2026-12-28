@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-28
+
+### Changed
+
+- Generate commit messages for repositories in parallel
+- Update dev dependencies and bump Node engine to 22
+- Exclude .vscode directory from extension package
+- Document npm 11 lockfile and local extension testing
+
 ## [0.9.0] - 2026-07-17
 
 ### Changed
@@ -16,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Switch claude code config to bare mode
-- Update for v0.8.0
 
 ## [0.7.1] - 2026-07-09
 
@@ -24,15 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add stop action to SCM toolbar
 
-### Changed
-
-- Update for v0.7.1
-
 ## [0.7.0] - 2026-06-24
-
-### Changed
-
-- Update for v0.7.0
 
 ### Fixed
 
@@ -44,19 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add recent commit examples config
 
-### Changed
-
-- Update for v0.6.1
-
 ## [0.6.0] - 2026-06-03
 
 ### Added
 
 - Support worktrees and subfolder repositories
-
-### Changed
-
-- Update for v0.6.0
 
 ## [0.5.0] - 2026-06-02
 
@@ -68,7 +60,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update dev dependencies
 - Update demo gif
-- Update for v0.5.0
 
 ### Removed
 
@@ -79,17 +70,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Update settings order
-- Update for v0.4.4
 
 ## [0.4.3] - 2026-05-22
 
 ### Added
 
 - Add command settings , deprecate customCommand
-
-### Changed
-
-- Update for v0.4.3
 
 ## [0.4.2] - 2026-05-11
 
@@ -100,7 +86,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Clarify provider and installation guidance
-- Update for v0.4.2
 
 ## [0.4.1] - 2026-05-07
 
@@ -111,7 +96,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Trigger release workflow on tag
-- Update for v0.4.1
 
 ## [0.4.0] - 2026-05-07
 
@@ -204,6 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rename extension to local commit ai
 - Merge pull request #1 from semiherdogan/dev
 
+[1.0.0]: https://github.com/semiherdogan/local-commit-ai/compare/v0.9.0..v1.0.0
 [0.9.0]: https://github.com/semiherdogan/local-commit-ai/compare/v0.8.0..v0.9.0
 [0.8.0]: https://github.com/semiherdogan/local-commit-ai/compare/v0.7.1..v0.8.0
 [0.7.1]: https://github.com/semiherdogan/local-commit-ai/compare/v0.7.0..v0.7.1
